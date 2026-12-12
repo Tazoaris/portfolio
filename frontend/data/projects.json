@@ -67,12 +67,12 @@
     },
     {
         "id": "devsecops-portfolio",
-        "title": "DevSecOps Portfolio",
+        "title": "Portfolio Website",
         "subtitle": "Secure Cloud Application & Deployment Pipeline",
         "category": "DevSecOps / Cloud Infrastructure",
-        "status": "In development",
+        "status": "Completed",
         "featured": true,
-        "description": "A personal portfolio application designed around a security-focused software development lifecycle, combining cloud infrastructure, containerized services, automated deployment and application security.",
+        "description": "This project is the website you are currently visiting. A personal portfolio application built around a security-focused software development lifecycle, combining cloud infrastructure, containerized services, automated deployment and application security.",
         "highlights": [
             "Oracle Cloud Infrastructure provisioning and Linux server hardening.",
             "Cloud network segmentation, firewall controls and SSH key-based authentication.",
@@ -100,9 +100,9 @@
             "JavaScript"
         ],
         "repository": "https://github.com/Tazoaris/portfolio",
-        "repositoryPublic": false,
+        "repositoryPublic": true,
         "image": "/assets/images/devsecops-architecture.svg",
-        "imageAlt": "Target DevSecOps architecture showing the CI/CD pipeline, container registry, Cloudflare, OCI infrastructure, Nginx and isolated FastAPI backend.",
-        "imageCaption": "Figure 03 — Target secure application architecture and automated deployment pipeline."
+        "imageAlt": "DevSecOps architecture showing the CI/CD pipeline, container registry, Cloudflare, OCI infrastructure, Nginx and isolated FastAPI backend.",
+        "imageCaption": "Figure 03 — Secure application architecture and automated deployment pipeline."
     }
 ]
