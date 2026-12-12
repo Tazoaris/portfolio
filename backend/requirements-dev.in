@@ -12,3 +12,6 @@ ruff==0.17.7
 
 # Dependency security auditing.
 pip-audit==2.10.1
+
+# Static application security testing.
+bandit==1.9.4
