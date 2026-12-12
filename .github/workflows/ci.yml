@@ -107,3 +107,78 @@ jobs:
 
       - name: Validate Docker Compose configuration
         run: docker compose config --quiet
+
+  containers:
+    name: Container Security and Integration
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    permissions:
+      contents: read
+
+    env:
+      APP_ENV: testing
+      CONTACT_MODE: validate
+      DOCKER_DEFAULT_PLATFORM: linux/amd64
+      COMPOSE_PROJECT_NAME: portfolio-ci
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Build backend image
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            --pull \
+            --file backend/Dockerfile \
+            --tag portfolio-backend:dev \
+            .
+
+      - name: Build Nginx image
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            --pull \
+            --file nginx/Dockerfile \
+            --tag portfolio-nginx:dev \
+            .
+
+      - name: Scan container images and generate SBOMs
+        run: |
+          bash scripts/scan-images.sh \
+            "$RUNNER_TEMP/container-reports"
+
+      - name: Start application
+        run: |
+          docker compose up \
+            --detach \
+            --no-build \
+            --pull never \
+            --wait \
+            --wait-timeout 120
+
+      - name: Verify frontend resources
+        run: bash scripts/check-frontend.sh
+
+      - name: Verify API security
+        run: bash scripts/check-api.sh
+
+      - name: Display container status
+        if: always()
+        run: docker compose ps --all
+
+      - name: Display container logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail 100
+
+      - name: Remove test environment
+        if: always()
+        run: |
+          docker compose down \
+            --volumes \
+            --remove-orphans \
+            --timeout 10
