@@ -29,7 +29,6 @@ jobs:
     env:
       APP_ENV: testing
       CONTACT_MODE: validate
-      DATABASE_PATH: ${{ runner.temp }}/contacts.db
       PYTHONDONTWRITEBYTECODE: "1"
       PYTHONUNBUFFERED: "1"
       PIP_DISABLE_PIP_VERSION_CHECK: "1"
@@ -62,6 +61,8 @@ jobs:
         run: python -m ruff check backend tests
 
       - name: Automated tests
+        env:
+          DATABASE_PATH: ${{ runner.temp }}/contacts.db
         run: python -m pytest
 
       - name: Audit production dependencies
