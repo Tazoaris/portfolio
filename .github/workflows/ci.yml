@@ -182,3 +182,137 @@ jobs:
             --volumes \
             --remove-orphans \
             --timeout 10
+
+      - name: Upload security reports and SBOMs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: container-security-reports
+          path: ${{ runner.temp }}/container-reports/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Export validated container images
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p "$RUNNER_TEMP/validated-images"
+
+          docker image save portfolio-nginx:dev \
+            | gzip -1 > "$RUNNER_TEMP/validated-images/nginx.tar.gz"
+
+          docker image save portfolio-backend:dev \
+            | gzip -1 > "$RUNNER_TEMP/validated-images/backend.tar.gz"
+
+          cd "$RUNNER_TEMP/validated-images"
+
+          sha256sum nginx.tar.gz backend.tar.gz > SHA256SUMS
+
+      - name: Upload validated container images
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: validated-container-images
+          path: ${{ runner.temp }}/validated-images/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  publish:
+    name: Publish Validated Container Images
+    needs: containers
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Download validated container images
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: validated-container-images
+          path: ${{ runner.temp }}/validated-images
+
+      - name: Verify image archive integrity
+        working-directory: ${{ runner.temp }}/validated-images
+        run: sha256sum --check SHA256SUMS
+
+      - name: Import validated container images
+        working-directory: ${{ runner.temp }}/validated-images
+        run: |
+          docker image load --input nginx.tar.gz
+          docker image load --input backend.tar.gz
+
+      - name: Authenticate to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" \
+            | docker login ghcr.io \
+                --username "$GITHUB_ACTOR" \
+                --password-stdin
+
+      - name: Publish container images
+        run: |
+          set -euo pipefail
+
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+
+          for component in nginx backend; do
+            IMAGE="ghcr.io/${OWNER}/portfolio-${component}"
+
+            docker tag \
+              "portfolio-${component}:dev" \
+              "${IMAGE}:${GITHUB_SHA}"
+
+            docker push "${IMAGE}:${GITHUB_SHA}"
+          done
+
+      - name: Generate release manifest
+        run: |
+          set -euo pipefail
+
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+
+          mkdir -p "$RUNNER_TEMP/release"
+
+          NGINX_IMAGE="ghcr.io/${OWNER}/portfolio-nginx"
+          BACKEND_IMAGE="ghcr.io/${OWNER}/portfolio-backend"
+
+          NGINX_DIGEST="$(docker image inspect \
+            --format '{{range .RepoDigests}}{{println .}}{{end}}' \
+            "${NGINX_IMAGE}:${GITHUB_SHA}" \
+            | grep -F "${NGINX_IMAGE}@sha256:")"
+
+          BACKEND_DIGEST="$(docker image inspect \
+            --format '{{range .RepoDigests}}{{println .}}{{end}}' \
+            "${BACKEND_IMAGE}:${GITHUB_SHA}" \
+            | grep -F "${BACKEND_IMAGE}@sha256:")"
+
+          jq -n \
+            --arg commit "$GITHUB_SHA" \
+            --arg nginx "$NGINX_DIGEST" \
+            --arg backend "$BACKEND_DIGEST" \
+            '{
+              commit: $commit,
+              images: {
+                nginx: $nginx,
+                backend: $backend
+              }
+            }' > "$RUNNER_TEMP/release/release.json"
+
+          cat "$RUNNER_TEMP/release/release.json"
+
+      - name: Upload release manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: release-manifest
+          path: ${{ runner.temp }}/release/release.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Log out of GHCR
+        if: always()
+        run: docker logout ghcr.io
