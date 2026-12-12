@@ -45,3 +45,12 @@ Thumbs.db
 *.sqlite3-wal
 *.sqlite3-shm
 *.sqlite3-journal
+
+# SSH keys and credentials
+.ssh/
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+*.ppk
+*.token

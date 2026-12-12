@@ -33,3 +33,12 @@ backend/data/
 **/*.sqlite-*
 **/*.sqlite3
 **/*.sqlite3-*
+
+# SSH keys and credentials
+**/.ssh
+**/id_rsa*
+**/id_ed25519*
+**/id_ecdsa*
+**/id_dsa*
+**/*.ppk
+**/*.token
