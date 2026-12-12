@@ -1,0 +1,110 @@
+name: portfolio
+
+services:
+
+  nginx:
+    image: portfolio-nginx:dev
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      - frontend
+      - internal
+
+    user: "101:101"
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.50
+    pids_limit: 64
+
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1:8080/api/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  backend:
+    image: portfolio-backend:dev
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+
+    environment:
+      APP_ENV: "${APP_ENV:-development}"
+      APP_NAME: "${APP_NAME:-Portfolio API}"
+      CONTACT_MODE: "${CONTACT_MODE:-validate}"
+      DATABASE_PATH: "/data/contacts.db"
+      CONTACT_RETENTION_DAYS: "${CONTACT_RETENTION_DAYS:-90}"
+      CONTACT_MAX_MESSAGES: "${CONTACT_MAX_MESSAGES:-1000}"
+
+    volumes:
+      - contact_data:/data
+
+    networks:
+      - internal
+
+    user: "10001:10001"
+    read_only: true
+
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 64
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  frontend:
+    driver: bridge
+
+  internal:
+    driver: bridge
+    internal: true
+
+volumes:
+  contact_data:

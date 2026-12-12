@@ -1,0 +1,14 @@
+# Keep development dependencies compatible with production.
+-c requirements.txt
+
+-r requirements.in
+
+# Testing.
+pytest==9.2.0
+httpx==0.29.0
+
+# Code quality.
+ruff==0.17.7
+
+# Dependency security auditing.
+pip-audit==2.10.1

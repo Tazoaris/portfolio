@@ -1,0 +1,138 @@
+digraph DevSecOps {
+    graph [
+        rankdir=TB,
+        bgcolor="#f8f7f4",
+        pad=0.35,
+        nodesep=0.45,
+        ranksep=0.65,
+        fontname="sans-serif",
+        labelloc=t,
+        label="DEVSECOPS / SECURE APPLICATION ARCHITECTURE",
+        fontsize=20,
+        fontcolor="#202420"
+    ];
+
+    node [
+        shape=box,
+        style="filled",
+        fillcolor="#ffffff",
+        color="#285c46",
+        fontcolor="#202420",
+        fontname="sans-serif",
+        fontsize=12,
+        margin="0.22,0.15"
+    ];
+
+    edge [
+        color="#60665f",
+        fontcolor="#60665f",
+        fontname="sans-serif",
+        fontsize=10,
+        arrowsize=0.7
+    ];
+
+    developer [label="Developer\nLocal Kubuntu"];
+
+    visitor [label="Website Visitor"];
+
+    subgraph cluster_github {
+        label="SOURCE CONTROL & CI/CD";
+        color="#daddd6";
+        style="dashed";
+
+        repository [label="GitHub Repository"];
+
+        actions [
+            label="GitHub Actions\nTests / Security Scans / Build",
+            fillcolor="#e4ede7"
+        ];
+
+        ghcr [label="GitHub Container Registry"];
+
+        repository -> actions [label="Push / Workflow"];
+        actions -> ghcr [label="Publish images"];
+    }
+
+    cloudflare [
+        label="Cloudflare\nDNS / HTTPS / Reverse Proxy",
+        fillcolor="#285c46",
+        fontcolor="#ffffff"
+    ];
+
+    subgraph cluster_oci {
+        label="ORACLE CLOUD INFRASTRUCTURE";
+        color="#285c46";
+        style="dashed";
+
+        firewall [
+            label="OCI Network Security Group\nHost Firewall"
+        ];
+
+        subgraph cluster_vm {
+            label="HARDENED LINUX VM";
+            color="#daddd6";
+            style="dashed";
+
+            deployment [
+                label="Deployment Management\nDocker Compose"
+            ];
+
+            subgraph cluster_docker {
+                label="CONTAINERIZED APPLICATION";
+                color="#daddd6";
+                style="dashed";
+
+                nginx [
+                    label="Nginx\nHTTPS / Reverse Proxy",
+                    fillcolor="#e4ede7"
+                ];
+
+                frontend [
+                    label="Static Frontend\nHTML / CSS / JavaScript / Assets",
+                    shape=note
+                ];
+
+                backend [
+                    label="FastAPI Backend\nNon-public API Service",
+                    fillcolor="#e4ede7"
+                ];
+
+                nginx -> frontend [
+                    label="Serve local files"
+                ];
+
+                nginx -> backend [
+                    label="/api/*\nPrivate Docker network"
+                ];
+            }
+
+            storage [
+                label="Protected Host Directories\nConfig / Secrets / Backups",
+                shape=folder
+            ];
+
+            deployment -> nginx [label="Manage"];
+            deployment -> backend [label="Manage"];
+
+            storage -> deployment [
+                label="Configuration",
+                style=dashed
+            ];
+        }
+
+        firewall -> nginx [label="Permitted HTTPS"];
+    }
+
+    developer -> repository [label="Git push"];
+
+    visitor -> cloudflare [label="HTTPS"];
+
+    cloudflare -> firewall [label="Encrypted origin connection"];
+
+    deployment -> ghcr [label="Pull container images"];
+
+    actions -> deployment [
+        label="Controlled deployment",
+        style=dashed
+    ];
+}

@@ -1,0 +1,108 @@
+[
+    {
+        "id": "soc-lab",
+        "title": "SOC Home Lab",
+        "subtitle": "Wazuh SIEM & Infrastructure Monitoring",
+        "category": "Security Operations / Threat Detection",
+        "status": "Completed",
+        "featured": true,
+        "description": "A security operations laboratory designed to simulate enterprise security monitoring, threat detection, incident investigation and infrastructure observability.",
+        "highlights": [
+            "Deployed Wazuh SIEM on an Ubuntu Server virtual machine.",
+            "Integrated a Windows endpoint with Sysmon and Windows security event logs.",
+            "Configured file integrity monitoring and custom detection rules.",
+            "Conducted authorized attack simulations and reconstructed security incidents using MITRE ATT&CK.",
+            "Performed risk assessment and incident analysis.",
+            "Implemented infrastructure monitoring using Prometheus, Node Exporter and Grafana."
+        ],
+        "technologies": [
+            "Wazuh",
+            "Sysmon",
+            "Ubuntu",
+            "Windows",
+            "VirtualBox",
+            "MITRE ATT&CK",
+            "Prometheus",
+            "Node Exporter",
+            "Grafana"
+        ],
+        "repository": "https://github.com/Tazoaris/SOC-Lab",
+        "repositoryPublic": true,
+        "image": "/assets/images/soc-architecture.svg",
+        "imageAlt": "SOC laboratory architecture showing Windows endpoint telemetry, Wazuh SIEM and infrastructure monitoring through Prometheus and Grafana.",
+        "imageCaption": "Figure 01 — Security monitoring and infrastructure observability architecture."
+    },
+    {
+        "id": "bee",
+        "title": "BEE",
+        "subtitle": "Linux Honeyfile IDS/IPS",
+        "category": "Linux Security / Systems Programming",
+        "status": "Completed",
+        "featured": true,
+        "description": "An experimental standalone Linux honeyfile intrusion detection system with selective intrusion prevention capabilities, designed to detect suspicious file access and support controlled process containment.",
+        "highlights": [
+            "Implemented fanotify-based file access monitoring and access denial.",
+            "Developed allowlisted PIDFD-based process containment.",
+            "Implemented automatic process resumption and crash recovery.",
+            "Introduced privilege separation and authenticated local IPC.",
+            "Implemented structured JSONL security event logging and durable event spooling.",
+            "Hardened the utility following a security review.",
+            "Integrated service management through systemd."
+        ],
+        "technologies": [
+            "C",
+            "Python",
+            "Bash",
+            "Linux",
+            "fanotify",
+            "PIDFD",
+            "systemd",
+            "JSONL"
+        ],
+        "repository": "https://github.com/Tazoaris/BEE",
+        "repositoryPublic": true,
+        "image": "/assets/images/bee-architecture.svg",
+        "imageAlt": "BEE architecture illustrating honeyfile access monitoring, privilege-separated components, process containment and security event logging.",
+        "imageCaption": "Figure 02 — Honeyfile detection, containment and recovery architecture."
+    },
+    {
+        "id": "devsecops-portfolio",
+        "title": "DevSecOps Portfolio",
+        "subtitle": "Secure Cloud Application & Deployment Pipeline",
+        "category": "DevSecOps / Cloud Infrastructure",
+        "status": "In development",
+        "featured": true,
+        "description": "A personal portfolio application designed around a security-focused software development lifecycle, combining cloud infrastructure, containerized services, automated deployment and application security.",
+        "highlights": [
+            "Oracle Cloud Infrastructure provisioning and Linux server hardening.",
+            "Cloud network segmentation, firewall controls and SSH key-based authentication.",
+            "Containerized application architecture using Docker Compose.",
+            "FastAPI backend with strict server-side input validation.",
+            "Nginx static file serving and reverse proxy architecture.",
+            "Cloudflare integration and encrypted origin communication.",
+            "Automated CI/CD through GitHub Actions and GitHub Container Registry.",
+            "Dependency auditing, static analysis and automated security scanning.",
+            "Deployment verification, backup, recovery and rollback procedures."
+        ],
+        "technologies": [
+            "OCI",
+            "Linux",
+            "Docker",
+            "Docker Compose",
+            "Nginx",
+            "FastAPI",
+            "Python",
+            "GitHub Actions",
+            "GHCR",
+            "Cloudflare",
+            "HTML",
+            "CSS",
+            "JavaScript"
+        ],
+        "repository": "https://github.com/Tazoaris/portfolio",
+        "repositoryPublic": false,
+        "image": "/assets/images/devsecops-architecture.svg",
+        "imageAlt": "Target DevSecOps architecture showing the CI/CD pipeline, container registry, Cloudflare, OCI infrastructure, Nginx and isolated FastAPI backend.",
+        "imageCaption": "Figure 03 — Target secure application architecture and automated deployment pipeline."
+    }
+]

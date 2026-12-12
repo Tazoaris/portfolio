@@ -1,0 +1,104 @@
+digraph SOC {
+    graph [
+        rankdir=TB,
+        bgcolor="#f8f7f4",
+        pad=0.35,
+        nodesep=0.45,
+        ranksep=0.65,
+        fontname="sans-serif",
+        labelloc=t,
+        label="SOC LAB / SECURITY & OBSERVABILITY",
+        fontsize=20,
+        fontcolor="#202420"
+    ];
+
+    node [
+        shape=box,
+        style="filled",
+        fillcolor="#ffffff",
+        color="#285c46",
+        fontcolor="#202420",
+        fontname="sans-serif",
+        fontsize=12,
+        margin="0.22,0.15"
+    ];
+
+    edge [
+        color="#60665f",
+        fontcolor="#60665f",
+        fontname="sans-serif",
+        fontsize=10,
+        arrowsize=0.7
+    ];
+
+    subgraph cluster_endpoint {
+        label="WINDOWS ENDPOINT";
+        color="#daddd6";
+        style="dashed";
+
+        sysmon [label="Sysmon"];
+        events [label="Windows Event Logs"];
+        agent [label="Wazuh Agent"];
+
+        sysmon -> agent;
+        events -> agent;
+    }
+
+    subgraph cluster_security {
+        label="SECURITY MONITORING";
+        color="#daddd6";
+        style="dashed";
+
+        wazuh [
+            label="Wazuh SIEM\nUbuntu Server VM",
+            fillcolor="#e4ede7"
+        ];
+
+        detection [
+            label="Custom Detection Rules\nFile Integrity Monitoring"
+        ];
+
+        dashboard [
+            label="Security Alerts\nIncident Investigation"
+        ];
+
+        wazuh -> detection;
+        detection -> dashboard;
+    }
+
+    subgraph cluster_observability {
+        label="INFRASTRUCTURE OBSERVABILITY";
+        color="#daddd6";
+        style="dashed";
+
+        host [
+            label="Ubuntu Host\nNode Exporter"
+        ];
+
+        vm [
+            label="Wazuh VM\nNode Exporter"
+        ];
+
+        prometheus [
+            label="Prometheus",
+            fillcolor="#e4ede7"
+        ];
+
+        grafana [label="Grafana Dashboards"];
+
+        prometheus -> host [label="Scrape metrics"];
+        prometheus -> vm [label="Scrape metrics"];
+        grafana -> prometheus [label="Query metrics"];
+    }
+
+    analyst [
+        label="Security Analyst",
+        fillcolor="#285c46",
+        fontcolor="#ffffff"
+    ];
+
+    agent -> wazuh [label="Security telemetry"];
+
+    analyst -> dashboard [label="Investigate"];
+    analyst -> grafana [label="Monitor"];
+}

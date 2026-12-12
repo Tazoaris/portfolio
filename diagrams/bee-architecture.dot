@@ -1,0 +1,115 @@
+digraph BEE {
+    graph [
+        rankdir=TB,
+        bgcolor="#f8f7f4",
+        pad=0.35,
+        nodesep=0.4,
+        ranksep=0.65,
+        fontname="sans-serif",
+        labelloc=t,
+        label="BEE / LINUX HONEYFILE IDS & IPS",
+        fontsize=20,
+        fontcolor="#202420"
+    ];
+
+    node [
+        shape=box,
+        style="filled",
+        fillcolor="#ffffff",
+        color="#285c46",
+        fontcolor="#202420",
+        fontname="sans-serif",
+        fontsize=12,
+        margin="0.22,0.15"
+    ];
+
+    edge [
+        color="#60665f",
+        fontcolor="#60665f",
+        fontname="sans-serif",
+        fontsize=10,
+        arrowsize=0.7
+    ];
+
+    process [label="Linux Process"];
+    honeyfile [label="Monitored Honeyfiles"];
+
+    subgraph cluster_kernel {
+        label="LINUX KERNEL INTERFACE";
+        color="#daddd6";
+        style="dashed";
+
+        fanotify [
+            label="fanotify\nFilesystem Access Events",
+            fillcolor="#e4ede7"
+        ];
+
+        pidfd [
+            label="PIDFD\nProcess References"
+        ];
+    }
+
+    subgraph cluster_bee {
+        label="BEE / PRIVILEGE-SEPARATED SERVICES";
+        color="#daddd6";
+        style="dashed";
+
+        monitor [
+            label="Privileged Monitoring\nAccess Control"
+        ];
+
+        ipc [
+            label="Authenticated Local IPC"
+        ];
+
+        policy [
+            label="Detection & Response Policy\nAllowlist Evaluation",
+            fillcolor="#e4ede7"
+        ];
+
+        containment [
+            label="Selective Process Containment"
+        ];
+
+        recovery [
+            label="Automatic Resumption\nCrash Recovery"
+        ];
+
+        monitor -> ipc [dir=both];
+        ipc -> policy [dir=both];
+        policy -> containment [label="Policy decision"];
+        containment -> recovery;
+    }
+
+    subgraph cluster_logging {
+        label="SECURITY EVENT MANAGEMENT";
+        color="#daddd6";
+        style="dashed";
+
+        spool [label="Durable Event Spooling"];
+        logs [label="Structured JSONL Logs"];
+
+        spool -> logs;
+    }
+
+    systemd [
+        label="systemd\nService Lifecycle",
+        fillcolor="#285c46",
+        fontcolor="#ffffff"
+    ];
+
+    process -> honeyfile [label="File access"];
+    honeyfile -> fanotify [label="Monitored access"];
+
+    fanotify -> monitor [label="Access event"];
+    monitor -> fanotify [label="Permission response"];
+
+    containment -> pidfd [label="Process reference"];
+    recovery -> pidfd [label="Resume process"];
+
+    policy -> spool [label="Security event"];
+    monitor -> spool [label="Monitoring event"];
+
+    systemd -> monitor [style=dashed];
+    systemd -> policy [style=dashed];
+}
